@@ -5,41 +5,30 @@
  * @return {number[]}
  */
 var remainingMethods = function(n, k, invocations) {
-    const g = Array.from({ length: n }, () => []);
-    const ug = Array.from({ length: n }, () => []);
+    const graph = Array.from({ length: n }, () => []);
 
     for (const [u, v] of invocations) {
-        g[u].push(v);
-        ug[u].push(v);
-        ug[v].push(u);
+        graph[u].push(v);
     }
 
     const suspicious = new Array(n).fill(false);
+    const stack = [k];
+    suspicious[k] = true;
 
-    function dfs(u) {
-        suspicious[u] = true;
-        for (const v of g[u]) {
-            if (!suspicious[v]) dfs(v);
-        }
-    }
+    while (stack.length) {
+        const u = stack.pop();
 
-    dfs(k);
-
-    const vis = new Array(n).fill(false);
-
-    function dfs2(u) {
-        vis[u] = true;
-        for (const v of ug[u]) {
-            if (!vis[v]) {
-                suspicious[v] = false;
-                dfs2(v);
+        for (const v of graph[u]) {
+            if (!suspicious[v]) {
+                suspicious[v] = true;
+                stack.push(v);
             }
         }
     }
 
-    for (let i = 0; i < n; i++) {
-        if (!suspicious[i] && !vis[i]) {
-            dfs2(i);
+    for (const [u, v] of invocations) {
+        if (!suspicious[u] && suspicious[v]) {
+            return Array.from({ length: n }, (_, i) => i);
         }
     }
 
@@ -50,6 +39,5 @@ var remainingMethods = function(n, k, invocations) {
             ans.push(i);
         }
     }
-
     return ans;
 };
